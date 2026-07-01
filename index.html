@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blockchain Demo — How It Works</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0a0e17;
+            color: #e0e6ed;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a1f35, #0d1220);
+            border-bottom: 1px solid #2a3050;
+            padding: 24px 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #f7931a, #ff6b35);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .header p {
+            color: #8892a4;
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            padding: 16px 40px 0;
+            background: #0d1220;
+        }
+
+        .tab-btn {
+            padding: 12px 28px;
+            border: none;
+            background: transparent;
+            color: #8892a4;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.2s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn:hover {
+            color: #c0c8d8;
+            background: #151b2e;
+        }
+
+        .tab-btn.active {
+            color: #f7931a;
+            background: #151b2e;
+            border-bottom-color: #f7931a;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 32px 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .section-desc {
+            color: #8892a4;
+            font-size: 14px;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .explanation-box {
+            background: #151b2e;
+            border: 1px solid #2a3050;
+            border-left: 4px solid #f7931a;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            font-size: 14px;
+            line-height: 1.7;
+            color: #b0b8c8;
+        }
+
+        .explanation-box strong {
+            color: #f7931a;
+        }
+
+        .explanation-box code {
+            background: #1e2540;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 13px;
+            color: #4ecdc4;
+        }
+
+        /* Tab 1: SHA256 Demo */
+        .hash-input-group {
+            margin-bottom: 20px;
+        }
+
+        .hash-input-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #8892a4;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .hash-input-group input, .hash-input-group textarea {
+            width: 100%;
+            padding: 14px 16px;
+            background: #0d1220;
+            border: 2px solid #2a3050;
+            border-radius: 8px;
+            color: #e0e6ed;
+            font-size: 16px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            transition: border-color 0.2s;
+        }
+
+        .hash-input-group input:focus, .hash-input-group textarea:focus {
+            outline: none;
+            border-color: #f7931a;
+        }
+
+        .hash-output {
+            background: #0d1220;
+            border: 2px solid #2a3050;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 12px;
+        }
+
+        .hash-output .label {
+            font-size: 12px;
+            color: #8892a4;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .hash-output .value {
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 15px;
+            color: #4ecdc4;
+            word-break: break-all;
+            line-height: 1.5;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .comparison-card {
+            background: #151b2e;
+            border: 2px solid #2a3050;
+            border-radius: 8px;
+            padding: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .comparison-card.match {
+            border-color: #4ecdc4;
+        }
+
+        .comparison-card.no-match {
+            border-color: #ff4757;
+        }
+
+        .comparison-card h4 {
+            font-size: 13px;
+            color: #8892a4;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .comparison-card input {
+            width: 100%;
+            padding: 10px 12px;
+            background: #0d1220;
+            border: 1px solid #2a3050;
+            border-radius: 6px;
+            color: #e0e6ed;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .comparison-card input:focus {
+            outline: none;
+            border-color: #f7931a;
+        }
+
+        .comparison-card .hash-result {
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 12px;
+            color: #4ecdc4;
+            word-break: break-all;
+            padding: 8px;
+            background: #0a0e17;
+            border-radius: 4px;
+        }
+
+        .match-indicator {
+            margin-top: 10px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .match-indicator.yes {
+            background: rgba(78, 205, 196, 0.15);
+            color: #4ecdc4;
+        }
+
+        .match-indicator.no {
+            background: rgba(255, 71, 87, 0.15);
+            color: #ff4757;
+        }
+
+        /* Tab 2: Blockchain Chain */
+        .chain-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f7931a, #ff6b35);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(247, 147, 26, 0.3);
+        }
+
+        .btn-secondary {
+            background: #2a3050;
+            color: #e0e6ed;
+        }
+
+        .btn-secondary:hover {
+            background: #3a4060;
+        }
+
+        .btn-danger {
+            background: rgba(255, 71, 87, 0.2);
+            color: #ff4757;
+            border: 1px solid rgba(255, 71, 87, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: rgba(255, 71, 87, 0.3);
+        }
+
+        .blocks-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .block-card {
+            background: #151b2e;
+            border: 2px solid #2a3050;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .block-card.valid {
+            border-color: #4ecdc4;
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.1);
+        }
+
+        .block-card.invalid {
+            border-color: #ff4757;
+            box-shadow: 0 0 20px rgba(255, 71, 87, 0.15);
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .block-number {
+            font-size: 18px;
+            font-weight: 700;
+            color: #f7931a;
+        }
+
+        .block-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .block-status.valid {
+            background: rgba(78, 205, 196, 0.15);
+            color: #4ecdc4;
+        }
+
+        .block-status.invalid {
+            background: rgba(255, 71, 87, 0.15);
+            color: #ff4757;
+        }
+
+        .block-fields {
+            display: grid;
+            gap: 12px;
+        }
+
+        .block-field label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: #8892a4;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .block-field input {
+            width: 100%;
+            padding: 10px 12px;
+            background: #0d1220;
+            border: 1px solid #2a3050;
+            border-radius: 6px;
+            color: #e0e6ed;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        .block-field input:focus {
+            outline: none;
+            border-color: #f7931a;
+        }
+
+        .block-field input.hash-field {
+            color: #4ecdc4;
+            background: #0a0e17;
+        }
+
+        .block-field input.prev-hash-field {
+            color: #ff9f43;
+            background: #0a0e17;
+        }
+
+        .block-field.hash-output-field {
+            background: #0a0e17;
+            padding: 10px 12px;
+            border-radius: 6px;
+            border: 1px solid #2a3050;
+        }
+
+        .block-field.hash-output-field .value {
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 13px;
+            color: #4ecdc4;
+            word-break: break-all;
+        }
+
+        .chain-arrow {
+            display: flex;
+            justify-content: center;
+            padding: 4px 0;
+        }
+
+        .chain-arrow svg {
+            width: 30px;
+            height: 30px;
+            fill: #2a3050;
+        }
+
+        .chain-arrow.valid svg {
+            fill: #4ecdc4;
+        }
+
+        .chain-arrow.invalid svg {
+            fill: #ff4757;
+        }
+
+        /* Tab 3: Network Consensus */
+        .network-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .node-card {
+            background: #151b2e;
+            border: 2px solid #2a3050;
+            border-radius: 12px;
+            padding: 16px;
+            transition: all 0.3s;
+        }
+
+        .node-card.honest {
+            border-color: #4ecdc4;
+        }
+
+        .node-card.tampered {
+            border-color: #ff4757;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .node-card.new-node {
+            border-color: #f7931a;
+        }
+
+        .node-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .node-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .node-badge {
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .node-badge.honest {
+            background: rgba(78, 205, 196, 0.15);
+            color: #4ecdc4;
+        }
+
+        .node-badge.tampered {
+            background: rgba(255, 71, 87, 0.15);
+            color: #ff4757;
+        }
+
+        .node-badge.syncing {
+            background: rgba(247, 147, 26, 0.15);
+            color: #f7931a;
+        }
+
+        .node-chain {
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 11px;
+            background: #0a0e17;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .node-chain .block-line {
+            padding: 3px 0;
+            border-bottom: 1px solid #1a1f35;
+        }
+
+        .node-chain .block-line:last-child {
+            border-bottom: none;
+        }
+
+        .node-chain .block-line .hash {
+            color: #4ecdc4;
+        }
+
+        .node-chain .block-line .hash.broken {
+            color: #ff4757;
+            text-decoration: line-through;
+        }
+
+        .node-length {
+            font-size: 13px;
+            color: #8892a4;
+            margin-bottom: 8px;
+        }
+
+        .node-length strong {
+            color: #ffffff;
+        }
+
+        .consensus-result {
+            background: #151b2e;
+            border: 2px solid #f7931a;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 24px;
+            text-align: center;
+        }
+
+        .consensus-result h3 {
+            font-size: 18px;
+            color: #f7931a;
+            margin-bottom: 8px;
+        }
+
+        .consensus-result p {
+            color: #b0b8c8;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .mining-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .nonce-display {
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 14px;
+            color: #ff9f43;
+            background: #0a0e17;
+            padding: 8px 14px;
+            border-radius: 6px;
+            border: 1px solid #2a3050;
+        }
+
+        .difficulty-display {
+            font-size: 13px;
+            color: #8892a4;
+        }
+
+        .difficulty-display code {
+            background: #1e2540;
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: #4ecdc4;
+            font-family: 'Consolas', 'Courier New', monospace;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .tabs {
+                padding: 16px 16px 0;
+            }
+
+            .tab-btn {
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+
+            .tab-content {
+                padding: 24px 16px;
+            }
+
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .network-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>How Blockchain Actually Works</h1>
+        <p>Interactive demo — type, tamper, and see the math in real time</p>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('tab1')">1. SHA256 Hashing</button>
+        <button class="tab-btn" onclick="switchTab('tab2')">2. Blockchain Chain</button>
+        <button class="tab-btn" onclick="switchTab('tab3')">3. Network Consensus</button>
+    </div>
+
+    <!-- TAB 1: SHA256 HASHING -->
+    <div id="tab1" class="tab-content active">
+        <h2 class="section-title">What is SHA256?</h2>
+        <p class="section-desc">SHA256 takes any text and converts it into a fixed 64-character "fingerprint" (hash). Same input always gives the same hash. Change one character — completely different hash.</p>
+
+        <div class="explanation-box">
+            <strong>Try it:</strong> Type anything below. Watch the hash change instantly. Now change just one letter — see how the entire hash transforms. This is <strong>one-way math</strong>: you can't reverse a hash back to the original text.
+        </div>
+
+        <div class="hash-input-group">
+            <label>Type anything</label>
+            <input type="text" id="hashInput" placeholder="Hello World" oninput="updateHash()" />
+        </div>
+
+        <div class="hash-output">
+            <div class="label">SHA256 Hash</div>
+            <div class="value" id="hashOutput">—</div>
+        </div>
+
+        <div class="explanation-box" style="margin-top: 24px;">
+            <strong>Why this matters for blockchain:</strong> Every block's identity is its hash. If someone changes the data inside a block, the hash changes, which breaks the link to the next block. That's how blockchain detects tampering.
+        </div>
+
+        <h3 style="margin-top: 32px; margin-bottom: 12px; color: #ffffff; font-size: 18px;">Compare Two Inputs</h3>
+        <p class="section-desc">See how even a tiny change produces a completely different hash.</p>
+
+        <div class="comparison-grid">
+            <div class="comparison-card" id="comp1">
+                <h4>Input A</h4>
+                <input type="text" id="compInput1" placeholder="Hello" oninput="updateComparison()" />
+                <div class="hash-result" id="compHash1">—</div>
+            </div>
+            <div class="comparison-card" id="comp2">
+                <h4>Input B</h4>
+                <input type="text" id="compInput2" placeholder="Hello!" oninput="updateComparison()" />
+                <div class="hash-result" id="compHash2">—</div>
+            </div>
+        </div>
+        <div class="match-indicator" id="matchIndicator" style="display: none;"></div>
+    </div>
+
+    <!-- TAB 2: BLOCKCHAIN CHAIN -->
+    <div id="tab2" class="tab-content">
+        <h2 class="section-title">Building a Blockchain</h2>
+        <p class="section-desc">Each block contains: <strong>Previous Hash</strong> + <strong>Nonce</strong> + <strong>Data</strong>. Together, these produce the block's own hash. That hash becomes the "previous hash" for the next block — forming a chain.</p>
+
+        <div class="explanation-box">
+            <strong>How mining works:</strong> Miners try different <code>nonce</code> values until the hash starts with <code>0000</code> (the difficulty target). This is "proof of work" — it takes real computing effort to find the right nonce. But once found, anyone can verify it instantly.<br><br>
+            <strong>Try tampering:</strong> Change the <strong>Previous Hash</strong>, <strong>Nonce</strong>, or <strong>Data</strong> on any block. Watch the chain break (turn red). The block's hash no longer starts with 0000, and the next block's "Previous Hash" no longer matches. To fix it, you'd need to re-mine that block AND every block after it.
+        </div>
+
+        <div class="chain-controls">
+            <button class="btn btn-primary" onclick="addNewBlock()">+ Add New Block</button>
+            <button class="btn btn-secondary" onclick="mineLastUnmined()">Mine Next Unmined</button>
+            <button class="btn btn-danger" onclick="resetChain()">Reset Chain</button>
+            <div class="difficulty-display" style="margin-left: auto;">
+                Difficulty: <code>0000</code> (hash must start with this)
+            </div>
+        </div>
+
+        <div class="blocks-container" id="blocksContainer"></div>
+    </div>
+
+    <!-- TAB 3: NETWORK CONSENSUS -->
+    <div id="tab3" class="tab-content">
+        <h2 class="section-title">How the Network Agrees (Consensus)</h2>
+        <p class="section-desc">In a real blockchain, thousands of computers each keep a copy of the chain. When someone tampers with their copy, the network compares chains and rejects the tampered one. The <strong>longest valid chain wins</strong>.</p>
+
+        <div class="explanation-box">
+            <strong>Try it:</strong><br>
+            1. Click <strong>"Tamper Node B"</strong> to change data in one node's chain — it turns red.<br>
+            2. Click <strong>"+ Add New Node"</strong> to see a new computer join and pick the longest valid chain.<br>
+            3. Click <strong>"Sync Network"</strong> to force the network to reject Node B and replace its chain with the verified copy.<br>
+            4. Click <strong>"Reset Network"</strong> to start over.
+        </div>
+
+        <div class="chain-controls">
+            <button class="btn btn-primary" onclick="addNewNode()">+ Add New Node</button>
+            <button class="btn btn-danger" onclick="tamperNodeB()">Tamper Node B</button>
+            <button class="btn btn-secondary" onclick="syncNetwork()">Sync Network</button>
+            <button class="btn btn-secondary" onclick="resetNetwork()">Reset Network</button>
+        </div>
+
+        <div class="network-grid" id="networkGrid"></div>
+
+        <div class="consensus-result" id="consensusResult" style="display: none;">
+            <h3 id="consensusTitle">Consensus Result</h3>
+            <p id="consensusText"></p>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // SHA256 Implementation
+        // ==========================================
+        async function sha256(message) {
+            const msgBuffer = new TextEncoder().encode(message);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        // ==========================================
+        // TAB SWITCHING
+        // ==========================================
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // ==========================================
+        // TAB 1: SHA256 HASHING
+        // ==========================================
+        async function updateHash() {
+            const input = document.getElementById('hashInput').value;
+            const hash = await sha256(input);
+            document.getElementById('hashOutput').textContent = hash;
+        }
+
+        async function updateComparison() {
+            const input1 = document.getElementById('compInput1').value;
+            const input2 = document.getElementById('compInput2').value;
+            const hash1 = await sha256(input1);
+            const hash2 = await sha256(input2);
+
+            document.getElementById('compHash1').textContent = hash1;
+            document.getElementById('compHash2').textContent = hash2;
+
+            const card1 = document.getElementById('comp1');
+            const card2 = document.getElementById('comp2');
+            const indicator = document.getElementById('matchIndicator');
+
+            if (!input1 && !input2) {
+                card1.className = 'comparison-card';
+                card2.className = 'comparison-card';
+                indicator.style.display = 'none';
+                return;
+            }
+
+            if (hash1 === hash2) {
+                card1.className = 'comparison-card match';
+                card2.className = 'comparison-card match';
+                indicator.style.display = 'block';
+                indicator.className = 'match-indicator yes';
+                indicator.textContent = 'MATCH — Same input produces same hash';
+            } else {
+                card1.className = 'comparison-card no-match';
+                card2.className = 'comparison-card no-match';
+                indicator.style.display = 'block';
+                indicator.className = 'match-indicator no';
+                indicator.textContent = 'NO MATCH — Different input, completely different hash';
+            }
+        }
+
+        // ==========================================
+        // TAB 2: BLOCKCHAIN CHAIN
+        // ==========================================
+        const DIFFICULTY = '0000';
+        let blocks = [];
+        let blockIdCounter = 0;
+
+        async function computeHash(block) {
+            const input = block.prevHash + block.nonce + block.data;
+            return await sha256(input);
+        }
+
+        async function mineSingleBlock(block) {
+            while (true) {
+                block.hash = await computeHash(block);
+                if (block.hash.startsWith(DIFFICULTY)) {
+                    block.mined = true;
+                    break;
+                }
+                block.nonce++;
+            }
+        }
+
+        async function createBlock(prevHash, data, autoMine = true) {
+            const block = {
+                id: blockIdCounter++,
+                prevHash: prevHash,
+                nonce: 0,
+                data: data,
+                hash: '',
+                valid: false,
+                mined: false
+            };
+            if (autoMine) {
+                await mineSingleBlock(block);
+            } else {
+                block.hash = await computeHash(block);
+            }
+            return block;
+        }
+
+        async function validateChain() {
+            for (let i = 0; i < blocks.length; i++) {
+                const block = blocks[i];
+                const computedHash = await computeHash(block);
+                const hashValid = computedHash === block.hash && block.hash.startsWith(DIFFICULTY);
+                const prevHashValid = i === 0
+                    ? block.prevHash === '0'.repeat(64)
+                    : block.prevHash === blocks[i - 1].hash;
+                block.valid = hashValid && prevHashValid;
+            }
+        }
+
+        async function resetChain() {
+            blocks = [];
+            blockIdCounter = 0;
+
+            // Block 0: Genesis
+            const genesis = await createBlock('0'.repeat(64), 'Genesis Block — The beginning of the chain');
+            blocks.push(genesis);
+
+            // Block 1: Pre-mined demo
+            const block1 = await createBlock(genesis.hash, 'Alice sends 10 coins to Bob');
+            blocks.push(block1);
+
+            // Block 2: Pre-mined demo
+            const block2 = await createBlock(block1.hash, 'Bob sends 5 coins to Charlie');
+            blocks.push(block2);
+
+            await validateChain();
+            renderChain();
+        }
+
+        async function addNewBlock() {
+            const prevBlock = blocks[blocks.length - 1];
+            const newBlock = await createBlock(prevBlock.hash, '', false);
+            newBlock.mined = false;
+            blocks.push(newBlock);
+            await validateChain();
+            renderChain();
+
+            // Scroll to the new block
+            setTimeout(() => {
+                const container = document.getElementById('blocksContainer');
+                container.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+        }
+
+        async function handleDataChange(index, newData) {
+            blocks[index].data = newData;
+            blocks[index].hash = await computeHash(blocks[index]);
+            blocks[index].mined = false;
+            await validateChain();
+            renderChain();
+        }
+
+        async function handleNonceChange(index, newNonce) {
+            blocks[index].nonce = parseInt(newNonce) || 0;
+            blocks[index].hash = await computeHash(blocks[index]);
+            blocks[index].mined = false;
+            await validateChain();
+            renderChain();
+        }
+
+        async function handlePrevHashChange(index, newPrevHash) {
+            blocks[index].prevHash = newPrevHash;
+            blocks[index].hash = await computeHash(blocks[index]);
+            blocks[index].mined = false;
+            await validateChain();
+            renderChain();
+        }
+
+        async function mineBlock(index) {
+            const block = blocks[index];
+            block.nonce = 0;
+            await mineSingleBlock(block);
+            await validateChain();
+            renderChain();
+        }
+
+        async function mineLastUnmined() {
+            const unmined = blocks.findIndex(b => !b.mined);
+            if (unmined !== -1) {
+                await mineBlock(unmined);
+            }
+        }
+
+        function renderChain() {
+            const container = document.getElementById('blocksContainer');
+            container.innerHTML = '';
+
+            blocks.forEach((block, index) => {
+                const div = document.createElement('div');
+                div.className = `block-card ${block.valid ? 'valid' : 'invalid'}`;
+                div.innerHTML = `
+                    <div class="block-header">
+                        <span class="block-number">${index === 0 ? 'Genesis Block' : 'Block #' + index}</span>
+                        <span class="block-status ${block.valid ? 'valid' : 'invalid'}">
+                            ${block.valid ? (block.mined ? 'MINED & VALID' : 'VALID') : 'TAMPERED'}
+                        </span>
+                    </div>
+                    <div class="block-fields">
+                        <div class="block-field">
+                            <label>Previous Hash ${index > 0 ? '(= Block #' + (index-1) + ' hash)' : '(Genesis — no previous)'}</label>
+                            <input class="prev-hash-field" type="text" value="${block.prevHash}"
+                                ${index === 0 ? 'readonly' : ''}
+                                onchange="handlePrevHashChange(${index}, this.value)" />
+                        </div>
+                        <div class="block-field">
+                            <label>Nonce</label>
+                            <input type="number" value="${block.nonce}"
+                                onchange="handleNonceChange(${index}, this.value)" />
+                        </div>
+                        <div class="block-field">
+                            <label>Data (transactions)</label>
+                            <input type="text" value="${block.data}"
+                                placeholder="Enter transaction data..."
+                                onchange="handleDataChange(${index}, this.value)" />
+                        </div>
+                        <div class="block-field hash-output-field">
+                            <label>Block Hash ${block.hash.startsWith(DIFFICULTY) && block.mined ? '(starts with ' + DIFFICULTY + ' — valid!)' : block.mined ? '(does NOT start with ' + DIFFICULTY + ')' : '(not mined yet)'}</label>
+                            <div class="value">${block.hash}</div>
+                        </div>
+                        ${!block.mined ? '<div style="margin-top: 10px;"><button class="btn btn-primary" onclick="mineBlock(' + index + ')" style="font-size: 13px; padding: 8px 16px;">Mine This Block</button> <span style="font-size: 12px; color: #8892a4; margin-left: 8px;">Try different nonces until hash starts with 0000</span></div>' : ''}
+                    </div>
+                `;
+                container.appendChild(div);
+
+                if (index < blocks.length - 1) {
+                    const nextBlock = blocks[index + 1];
+                    const arrowValid = block.valid && nextBlock.prevHash === block.hash;
+                    const arrow = document.createElement('div');
+                    arrow.className = `chain-arrow ${arrowValid ? 'valid' : 'invalid'}`;
+                    arrow.innerHTML = `
+                        <svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+                        <span style="font-size: 11px; color: ${arrowValid ? '#4ecdc4' : '#ff4757'}; margin-left: 4px;">
+                            ${arrowValid ? 'Hash passed ↓' : 'CHAIN BROKEN — hash mismatch'}
+                        </span>
+                    `;
+                    container.appendChild(arrow);
+                }
+            });
+        }
+
+        // ==========================================
+        // TAB 3: NETWORK CONSENSUS
+        // ==========================================
+        let networkNodes = [];
+
+        async function createNodeChain(length, isTampered = false) {
+            const chain = [];
+            let prevHash = '0'.repeat(64);
+
+            for (let i = 0; i < length; i++) {
+                const data = isTampered && i === length - 1
+                    ? 'TAMPERED: Alice sends 9999 coins to Eve'
+                    : `Transaction #${i}: Alice sends ${10 + i} coins to Bob`;
+
+                let nonce = 0;
+                let hash = '';
+
+                while (true) {
+                    const input = prevHash + nonce + data;
+                    hash = await sha256(input);
+                    if (hash.startsWith(DIFFICULTY)) break;
+                    nonce++;
+                }
+
+                chain.push({ prevHash, nonce, data, hash, valid: true });
+                prevHash = hash;
+            }
+
+            return chain;
+        }
+
+        async function initNetwork() {
+            networkNodes = [];
+
+            const chainA = await createNodeChain(5);
+            networkNodes.push({ name: 'Node A', chain: chainA, type: 'honest' });
+
+            const chainB = await createNodeChain(5);
+            networkNodes.push({ name: 'Node B', chain: chainB, type: 'honest' });
+
+            const chainC = await createNodeChain(5);
+            networkNodes.push({ name: 'Node C', chain: chainC, type: 'honest' });
+
+            renderNetwork();
+        }
+
+        async function tamperNodeB() {
+            const nodeB = networkNodes.find(n => n.name === 'Node B');
+            if (!nodeB) return;
+            if (nodeB.type === 'tampered') return;
+
+            const lastIndex = nodeB.chain.length - 1;
+            nodeB.chain[lastIndex].data = 'TAMPERED: Alice sends 9999 coins to Eve';
+
+            // Recompute hash for tampered block
+            const block = nodeB.chain[lastIndex];
+            const input = block.prevHash + block.nonce + block.data;
+            block.hash = await sha256(input);
+            block.valid = false;
+
+            nodeB.type = 'tampered';
+            renderNetwork();
+
+            // Show consensus result
+            document.getElementById('consensusResult').style.display = 'block';
+            document.getElementById('consensusTitle').textContent = 'Node B Chain Tampered!';
+            document.getElementById('consensusText').innerHTML = `
+                Node B's last block data was changed. The hash no longer starts with <code>0000</code>.<br><br>
+                Now click <strong>"+ Add New Node"</strong> to see how a new computer joining the network picks the longest valid chain — and rejects the tampered one.
+            `;
+        }
+
+        async function addNewNode() {
+            // New node picks longest valid chain
+            const validChains = networkNodes.filter(n => n.type !== 'tampered');
+            if (validChains.length === 0) return;
+
+            const longestValid = validChains.reduce((a, b) =>
+                a.chain.length >= b.chain.length ? a : b
+            );
+
+            const newChain = JSON.parse(JSON.stringify(longestValid.chain));
+            const newNodesCount = networkNodes.filter(n => n.type === 'new-node').length;
+
+            networkNodes.push({
+                name: `New Node ${newNodesCount + 1}`,
+                chain: newChain,
+                type: 'new-node'
+            });
+
+            renderNetwork();
+
+            const tamperedNode = networkNodes.find(n => n.type === 'tampered');
+            const newNodeName = networkNodes[networkNodes.length - 1].name;
+            document.getElementById('consensusResult').style.display = 'block';
+            document.getElementById('consensusTitle').textContent = `${newNodeName} Synced!`;
+
+            if (tamperedNode) {
+                document.getElementById('consensusText').innerHTML = `
+                    The new node compared all chains:<br>
+                    • <strong>Node A</strong> — ${networkNodes[0].chain.length} blocks, valid<br>
+                    • <strong>Node B</strong> — ${networkNodes[1].chain.length} blocks, TAMPERED (rejected)<br>
+                    • <strong>Node C</strong> — ${networkNodes[2].chain.length} blocks, valid<br><br>
+                    New node picked the <strong>longest valid chain</strong> (${longestValid.name}). Tampered chain is ignored by the network.
+                `;
+            } else {
+                document.getElementById('consensusText').innerHTML = `
+                    The new node compared all chains and picked the <strong>longest valid chain</strong> (${longestValid.name}, ${longestValid.chain.length} blocks).<br>
+                    All chains are valid — no tampering detected. New node is now synced with the network.
+                `;
+            }
+        }
+
+        async function resetNetwork() {
+            document.getElementById('consensusResult').style.display = 'none';
+            await initNetwork();
+        }
+
+        async function syncNetwork() {
+            // Find longest valid chain across ALL nodes (including new nodes)
+            const validNodes = networkNodes.filter(n => n.type !== 'tampered');
+            if (validNodes.length === 0) return;
+
+            const longestValid = validNodes.reduce((a, b) =>
+                a.chain.length >= b.chain.length ? a : b
+            );
+
+            let replaced = 0;
+            let replacedNames = [];
+
+            // Replace all tampered nodes' chains with the longest valid chain
+            for (let node of networkNodes) {
+                if (node.type === 'tampered') {
+                    node.chain = JSON.parse(JSON.stringify(longestValid.chain));
+                    node.type = 'honest';
+                    replaced++;
+                    replacedNames.push(node.name);
+                }
+            }
+
+            renderNetwork();
+
+            document.getElementById('consensusResult').style.display = 'block';
+            if (replaced > 0) {
+                document.getElementById('consensusTitle').textContent = 'Network Synced — Tampered Chain Replaced!';
+                document.getElementById('consensusText').innerHTML = `
+                    The network compared all chains. The tampered node (<strong>${replacedNames.join(', ')}</strong>) had an invalid chain that didn't match the majority.<br><br>
+                    <strong>Result:</strong> ${replacedNames.join(', ')} replaced its chain with the verified copy from <strong>${longestValid.name}</strong> (${longestValid.chain.length} blocks).<br><br>
+                    This is how blockchain self-heals — the tampered node has no choice but to accept the network's consensus. It can't keep its fake chain because no one else recognizes it.
+                `;
+            } else {
+                document.getElementById('consensusTitle').textContent = 'No Tampering Detected';
+                document.getElementById('consensusText').innerHTML = `
+                    All nodes already have valid chains. Nothing to fix.<br>
+                    Try clicking <strong>"Tamper Node B"</strong> first, then <strong>"Sync Network"</strong> to see the replacement in action.
+                `;
+            }
+        }
+
+        function renderNetwork() {
+            const grid = document.getElementById('networkGrid');
+            grid.innerHTML = '';
+
+            networkNodes.forEach((node, index) => {
+                const div = document.createElement('div');
+                div.className = `node-card ${node.type}`;
+
+                const chainHtml = node.chain.map((block, i) => {
+                    const shortHash = block.hash.substring(0, 16) + '...';
+                    const isValid = node.type !== 'tampered' || i < node.chain.length - 1;
+                    return `<div class="block-line">
+                        <span style="color: #8892a4;">B${i}:</span>
+                        <span class="hash ${isValid ? '' : 'broken'}">${shortHash}</span>
+                    </div>`;
+                }).join('');
+
+                div.innerHTML = `
+                    <div class="node-header">
+                        <span class="node-name">${node.name}</span>
+                        <span class="node-badge ${node.type}">
+                            ${node.type === 'honest' ? 'HONEST' : node.type === 'tampered' ? 'TAMPERED' : 'SYNCING'}
+                        </span>
+                    </div>
+                    <div class="node-length">Chain length: <strong>${node.chain.length} blocks</strong></div>
+                    <div class="node-chain">${chainHtml}</div>
+                `;
+                grid.appendChild(div);
+            });
+        }
+
+        // ==========================================
+        // INIT
+        // ==========================================
+        async function init() {
+            updateHash();
+            updateComparison();
+            await resetChain();
+            await initNetwork();
+        }
+
+        init();
+    </script>
+</body>
+</html>
