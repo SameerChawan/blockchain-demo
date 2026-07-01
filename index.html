@@ -975,44 +975,35 @@
         // ==========================================
         let networkNodes = [];
 
-        async function createNodeChain(length, isTampered = false) {
-            const chain = [];
-            let prevHash = '0'.repeat(64);
+        // Pre-mined chains for instant reset (no async mining needed)
+        const PREMINED_CHAINS = {
+            chainA: [
+                { prevHash: '0000000000000000000000000000000000000000000000000000000000000000', nonce: 174194, data: 'Transaction #0: Alice sends 10 coins to Bob', hash: '0000064b53e830343e98ca4014024793eeb26090fbf7e5f1f8b0404162f7a3ee', valid: true },
+                { prevHash: '0000064b53e830343e98ca4014024793eeb26090fbf7e5f1f8b0404162f7a3ee', nonce: 142697, data: 'Transaction #1: Alice sends 11 coins to Bob', hash: '00002788f86cc2f327a8f04a16e22b97d2f524028f830b0a8db0a5f1094ba6f6', valid: true },
+                { prevHash: '00002788f86cc2f327a8f04a16e22b97d2f524028f830b0a8db0a5f1094ba6f6', nonce: 41066, data: 'Transaction #2: Alice sends 12 coins to Bob', hash: '000037cfea6f36f036f5a179fd6b89aece6db4cb5e22f83ee11dea1b9cedce1d', valid: true }
+            ],
+            chainB: [
+                { prevHash: '0000000000000000000000000000000000000000000000000000000000000000', nonce: 30595, data: 'Transaction #0: Alice sends 110 coins to Bob', hash: '00002c844d60c1d25100e569068637a3f63d010fb0a4e0bfba774e14ba18bf38', valid: true },
+                { prevHash: '00002c844d60c1d25100e569068637a3f63d010fb0a4e0bfba774e14ba18bf38', nonce: 5585, data: 'Transaction #1: Alice sends 111 coins to Bob', hash: '00004a7af4953242f02a7e6273056816007db8a4567fcf55c8c9e2e4c5d71419', valid: true },
+                { prevHash: '00004a7af4953242f02a7e6273056816007db8a4567fcf55c8c9e2e4c5d71419', nonce: 84239, data: 'Transaction #2: Alice sends 112 coins to Bob', hash: '00004af5f83b995d998aab1fc09f814f43400012dacaf0d16d524b01f1c5de75', valid: true }
+            ],
+            chainC: [
+                { prevHash: '0000000000000000000000000000000000000000000000000000000000000000', nonce: 8, data: 'Transaction #0: Alice sends 210 coins to Bob', hash: '0000f0a790ccfa4812e6fc49423dbbb7c354d12e51623ffeb79acd792363a436', valid: true },
+                { prevHash: '0000f0a790ccfa4812e6fc49423dbbb7c354d12e51623ffeb79acd792363a436', nonce: 9476, data: 'Transaction #1: Alice sends 211 coins to Bob', hash: '00005cb3cdf56137b4611a9d618ff7a83f404e5d37153c87325d2c1fcec162e5', valid: true },
+                { prevHash: '00005cb3cdf56137b4611a9d618ff7a83f404e5d37153c87325d2c1fcec162e5', nonce: 28128, data: 'Transaction #2: Alice sends 212 coins to Bob', hash: '00000dac38894313a3fa57582c5a71836730cb63465ef68be38cd86a58715ea1', valid: true }
+            ]
+        };
 
-            for (let i = 0; i < length; i++) {
-                const data = isTampered && i === length - 1
-                    ? 'TAMPERED: Alice sends 9999 coins to Eve'
-                    : `Transaction #${i}: Alice sends ${10 + i} coins to Bob`;
-
-                let nonce = 0;
-                let hash = '';
-
-                while (true) {
-                    const input = prevHash + nonce + data;
-                    hash = await sha256(input);
-                    if (hash.startsWith(DIFFICULTY)) break;
-                    nonce++;
-                }
-
-                chain.push({ prevHash, nonce, data, hash, valid: true });
-                prevHash = hash;
-            }
-
-            return chain;
+        function deepCopyChain(chain) {
+            return JSON.parse(JSON.stringify(chain));
         }
 
-        async function initNetwork() {
-            networkNodes = [];
-
-            const chainA = await createNodeChain(5);
-            networkNodes.push({ name: 'Node A', chain: chainA, type: 'honest' });
-
-            const chainB = await createNodeChain(5);
-            networkNodes.push({ name: 'Node B', chain: chainB, type: 'honest' });
-
-            const chainC = await createNodeChain(5);
-            networkNodes.push({ name: 'Node C', chain: chainC, type: 'honest' });
-
+        function initNetwork() {
+            networkNodes = [
+                { name: 'Node A', chain: deepCopyChain(PREMINED_CHAINS.chainA), type: 'honest' },
+                { name: 'Node B', chain: deepCopyChain(PREMINED_CHAINS.chainB), type: 'honest' },
+                { name: 'Node C', chain: deepCopyChain(PREMINED_CHAINS.chainC), type: 'honest' }
+            ];
             renderNetwork();
         }
 
@@ -1083,12 +1074,12 @@
             }
         }
 
-        async function resetNetwork() {
+        function resetNetwork() {
             document.getElementById('consensusResult').style.display = 'none';
-            await initNetwork();
+            initNetwork();
         }
 
-        async function syncNetwork() {
+        function syncNetwork() {
             // Find longest valid chain across ALL nodes (including new nodes)
             const validNodes = networkNodes.filter(n => n.type !== 'tampered');
             if (validNodes.length === 0) return;
@@ -1167,7 +1158,7 @@
             updateHash();
             updateComparison();
             await resetChain();
-            await initNetwork();
+            initNetwork();
         }
 
         init();
